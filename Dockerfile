@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: Build the host binary (secret-helper) for all platforms
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS host-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS host-builder
 WORKDIR /src
 COPY host/go.mod host/main.go ./
 RUN CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -ldflags="-s -w" -o /out/darwin/secret-helper  . && \
@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -ldflags="-s -w" -o /out/da
     CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o /out/windows/secret-helper.exe .
 
 # Stage 2: Build the config-server backend (runs inside the Docker Desktop VM)
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS backend-builder
 WORKDIR /src
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /config-server .
